@@ -576,7 +576,10 @@ async function bootstrapAdmin() {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD || '';
   if (!email || !password) {
-    console.warn('Admin sign-in is disabled until ADMIN_EMAIL and ADMIN_PASSWORD are configured.');
+    const adminExists = authDb.prepare("SELECT 1 FROM accounts WHERE role = 'admin' LIMIT 1").get();
+    if (!adminExists) {
+      console.warn('Admin sign-in is disabled until ADMIN_EMAIL and ADMIN_PASSWORD are configured.');
+    }
     return;
   }
   if (!validEmail(email) || password.length < 12 || password.length > 128) {
@@ -1481,6 +1484,23 @@ const server = http.createServer(async (req, res) => {
       }
 
       // 15. Admin Stats & Verifications
+      if (pathname === '/api/admin/accounts' && req.method === 'GET') {
+        const accounts = authDb.prepare(`
+          SELECT id, name, email, phone, role, created_at
+          FROM accounts
+          WHERE role IN ('user', 'provider')
+          ORDER BY created_at DESC, email COLLATE NOCASE
+        `).all().map(account => ({
+          id: account.id,
+          name: account.name,
+          email: account.email,
+          phone: account.phone,
+          role: account.role,
+          createdAt: account.created_at
+        }));
+        return sendJson(res, 200, { success: true, accounts });
+      }
+
       if (pathname === '/api/admin/stats' && req.method === 'GET') {
         const creditTotals = authDb.prepare(`
           SELECT

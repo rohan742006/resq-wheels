@@ -2694,11 +2694,34 @@ async function renderAdminPortal() {
       const element = document.getElementById(id);
       if (element) element.textContent = value;
     });
+    await loadAdminAccounts();
     await loadAdminCreditManagement();
   } catch (error) {
     console.error('Administrator data load failed:', error);
     showToast(error.message || 'Could not load administrator data.', 'warning');
   }
+}
+
+async function loadAdminAccounts() {
+  const container = document.getElementById('admin-accounts');
+  if (!container) return;
+  const response = await fetch('/api/admin/accounts');
+  const result = await response.json();
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || 'Could not load user accounts.');
+  }
+  container.innerHTML = result.accounts.length
+    ? `<table class="credit-admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Account type</th><th>Registered</th></tr></thead><tbody>
+        ${result.accounts.map(account => `
+          <tr>
+            <td>${escapeHtml(account.name)}</td>
+            <td>${escapeHtml(account.email)}</td>
+            <td>${escapeHtml(account.phone || 'Not provided')}</td>
+            <td>${account.role === 'provider' ? 'Service provider' : 'Customer'}</td>
+            <td>${new Date(account.createdAt).toLocaleDateString()}</td>
+          </tr>`).join('')}
+      </tbody></table>`
+    : '<p>No customer or provider accounts yet.</p>';
 }
 
 async function loadAdminCreditManagement() {

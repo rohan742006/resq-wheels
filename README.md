@@ -20,6 +20,7 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` before startup t
 ## Accounts
 
 - Customers and service providers can register from the sign-in screen. Passwords must be 10-128 characters; provider sign-up also requires a phone number.
+- Administrators can view registered customer and provider contact details in the admin portal. Passwords are stored as salted hashes and are never viewable.
 - Providers register a service center with its UPI ID, contact phone, service category, price, address, and map location. Customers see providers within 20 km of their shared location. Providers can update their pin, pause availability, or unregister from the provider portal; unregistration is blocked while the provider has an active booking.
 - While a provider marks a booking en route, their GPS position is shared with that booking's customer and refreshed on the tracking map. Sharing stops when the provider marks arrival; GPS permission must be allowed in the provider's browser or device.
 - Administrators cannot sign up publicly. On a fresh database, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the server:
